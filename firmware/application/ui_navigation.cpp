@@ -88,6 +88,7 @@ bool NavigationView::StartAppByName(const char* name) {
     for (const auto& app : appList) {
         if (app.id != nullptr && strcmp(app.id, name) == 0) {
             push_view(app.viewFactory->produce(*this));
+            push_view(app.viewFactory->produce(*this));
             return true;
         }
     }
@@ -619,11 +620,15 @@ void add_apps(NavigationView& nav, BtnGridView& grid, app_location_t loc) {
         if (app.menuLocation == loc) {
             grid.add_item({app.displayName, app.iconColor, app.icon,
                            [&nav, &app]() {
-                            i2cdev::I2CDevManager::set_autoscan_interval(0); //if i navigate away from any menu, turn off autoscan
-                            nav.push_view(app.viewFactory->produce(nav)); }},
+                i2cdev::I2CDevManager::set_autoscan_interval(0);  // if i navigate away from any menu, turn off autoscan
+                nav.push_view(app.viewFactory->produce(nav)); }},
+                           [&nav, &app]() {
+                i2cdev::I2CDevManager::set_autoscan_interval(0);  // if i navigate away from any menu, turn off autoscan
+                nav.push_view(app.viewFactory->produce(nav)); }
+        },
                           true);
-        }
-    };
+    }
+};
 }
 
 /* ReceiversMenuView *****************************************************/
@@ -819,6 +824,7 @@ void SystemView::toggle_overlay() {
 void SystemView::paint_overlay() {
     static bool last_paint_state = false;
     if (overlay_active) {
+        // paint background only every other second
         // paint background only every other second
         if ((((chTimeNow() >> 10) & 0x01) == 0x01) == last_paint_state)
             return;
