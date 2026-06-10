@@ -87,8 +87,7 @@ bool NavigationView::StartAppByName(const char* name) {
 
     for (const auto& app : appList) {
         if (app.id != nullptr && strcmp(app.id, name) == 0) {
-            push_view(app.viewFactory->produce(*this));
-            push_view(app.viewFactory->produce(*this));
+            push_view(app.producer(*this));
             return true;
         }
     }
@@ -514,6 +513,7 @@ void NavigationView::pop(bool trigger_update) {
 
     free_view();
     view_stack.pop_back();
+    view_stack.shrink_to_fit();
 
     // NB: These are executed _after_ the view has been
     // destroyed. The old view MUST NOT be referenced in
@@ -618,17 +618,25 @@ void NavigationView::handle_autostart() {
 void add_apps(NavigationView& nav, BtnGridView& grid, app_location_t loc) {
     for (auto& app : NavigationView::appList) {
         if (app.menuLocation == loc) {
+            const AppInfo* p_app = &app;
             grid.add_item({app.displayName, app.iconColor, app.icon,
-                           [&nav, &app]() {
-                i2cdev::I2CDevManager::set_autoscan_interval(0);  // if i navigate away from any menu, turn off autoscan
-                nav.push_view(app.viewFactory->produce(nav)); }},
-                           [&nav, &app]() {
-                i2cdev::I2CDevManager::set_autoscan_interval(0);  // if i navigate away from any menu, turn off autoscan
-                nav.push_view(app.viewFactory->produce(nav)); }
-        },
+                           [&nav, p_app]() {
+                               NavigationView& local_nav = nav;
+                               if (p_app->menuLocation == HOME) {
+                                   local_nav.store_last_menu_name(p_app->displayName);
+                                   local_nav.set_last_menu_went_deeper(false);
+                                   auto new_view = p_app->producer(local_nav);
+                                   local_nav.push_view(std::move(new_view));
+                               } else {
+                                   auto new_view = p_app->producer(local_nav);
+                                   local_nav.pop();
+                                   local_nav.set_last_menu_went_deeper(true);
+                                   local_nav.push_view(std::move(new_view));
+                               }
+                           }},
                           true);
-    }
-};
+        }
+    };
 }
 
 /* ReceiversMenuView *****************************************************/
@@ -745,6 +753,27 @@ SystemView::SystemView(
         {{0, 0},
          {parent_rect.width(), status_view_height}});
     status_view.on_back = [this]() {
+        if (this->navigation_view.view_stack_size() == 2) {
+            const AppInfo* lastmenu = nullptr;
+            const auto last_menu_name = this->navigation_view.get_last_menu_name();
+            this->navigation_view.store_last_menu_name("");
+            if (!last_menu_name.empty()) {
+                for (const auto& app : NavigationView::appList) {
+                    if (app.displayName == last_menu_name) {
+                        lastmenu = &app;
+                        break;
+                    }
+                }
+
+                if (lastmenu && this->navigation_view.get_last_menu_went_deeper()) {
+                    this->navigation_view.pop();
+                    this->navigation_view.push_view(lastmenu->producer(this->navigation_view));
+                    this->navigation_view.store_last_menu_name(lastmenu->displayName);  // since we opened it again, store it again
+                    this->navigation_view.set_last_menu_went_deeper(false);             // not yet
+                    return;
+                }
+            }
+        }
         this->navigation_view.pop();
     };
 
@@ -761,6 +790,7 @@ SystemView::SystemView(
     navigation_view.on_view_changed = [this](const View& new_view) {
         if (!this->navigation_view.is_top()) {
             remove_child(&info_view);
+            i2cdev::I2CDevManager::set_autoscan_interval(0);
         } else {
             add_child(&info_view);
             info_view.refresh();
@@ -818,17 +848,15 @@ void SystemView::toggle_overlay() {
             this->set_dirty();
             shared_memory.request_m4_performance_counter = last_perf_counter_status;
             overlay_active = 0;
+            break;
     }
 }
 
 void SystemView::paint_overlay() {
     static bool last_paint_state = false;
     if (overlay_active) {
-        // paint background only every other second
-        // paint background only every other second
         if ((((chTimeNow() >> 10) & 0x01) == 0x01) == last_paint_state)
             return;
-
         last_paint_state = !last_paint_state;
         if (overlay_active == 1 && overlay)
             overlay->set_dirty();
