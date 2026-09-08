@@ -195,10 +195,6 @@ SystemStatusView::SystemStatusView(
     battery_icon.on_select = [this]() { on_battery_details(); };
     battery_text.on_select = [this]() { on_battery_details(); };
 
-    button_bias_tee.on_select = [this](ImageButton&) {
-        this->on_bias_tee();
-    };
-
     button_camera.on_select = [this](ImageButton&) {
         this->on_camera();
     };
@@ -305,19 +301,6 @@ void SystemStatusView::refresh() {
     bool external_clk = portapack::clock_manager.get_reference().source == ClockManager::ReferenceSource::External;
     button_clock_status.set_bitmap(external_clk ? &bitmap_icon_clk_ext : &bitmap_icon_clk_int);
     button_clock_status.set_foreground(pmem::clkout_enabled() ? *Theme::getInstance()->status_active : Theme::getInstance()->fg_light->foreground);
-
-    // Antenna DC Bias
-    if (portapack::get_antenna_bias()) {
-        button_bias_tee.set_bitmap(&bitmap_icon_biast_on);
-        button_bias_tee.set_foreground(Theme::getInstance()->warning_dark->foreground);
-    } else {
-        button_bias_tee.set_bitmap(&bitmap_icon_biast_off);
-        button_bias_tee.set_foreground(Theme::getInstance()->fg_light->foreground);
-    }
-
-    // Converter
-    button_converter.set_bitmap(pmem::config_updown_converter() ? &bitmap_icon_downconvert : &bitmap_icon_upconvert);
-    button_converter.set_foreground(pmem::config_converter() ? Theme::getInstance()->fg_red->foreground : Theme::getInstance()->fg_light->foreground);
 
     set_dirty();
 }
