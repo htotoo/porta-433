@@ -429,6 +429,8 @@ set(MODE_INCDIR
 	${HACKRF_PATH}/firmware
 	${HACKRF_PATH}/firmware/common
 	${HACKRF_PATH}/firmware/libopencm3/include
+	${HACKRF_PATH}/firmware/hackrf_usb
+	sd_over_usb/
 )
 
 set(MODE_CPPSRC
