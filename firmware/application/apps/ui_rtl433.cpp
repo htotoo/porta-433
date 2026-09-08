@@ -37,12 +37,11 @@ extern "C" {
 #include "data.h"
 #include "pulse_data.h"
 #include "pulse_slicer.h"
-#include "r_device.h"
 #include "rtl_433_devices.h"
 
-#define DECL(name) extern r_device name;
-DEVICES
-#undef DECL
+// #define DECL(name) extern r_device name;
+// DEVICES
+// #undef DECL
 }
 
 using namespace portapack;
