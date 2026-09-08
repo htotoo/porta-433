@@ -347,11 +347,13 @@ set(MODE_FLAGS "-O3")
 
 ### ADS-B RX
 
-set(MODE_CPPSRC
-	proc_adsbrx.cpp
-)
-DeclareTargets(PADR adsbrx)
+if(FLASH_MB_LIMIT_SIZE GREATER 1)
 
+	set(MODE_CPPSRC
+		proc_adsbrx.cpp
+	)
+	DeclareTargets(PADR adsbrx)
+endif()
 
 ### AM Audio
 
