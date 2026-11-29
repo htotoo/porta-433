@@ -345,15 +345,6 @@ set(add_to_firmware TRUE)
 set(MODE_FLAGS "-O3")
 
 
-### ADS-B RX
-
-if(FLASH_MB_LIMIT_SIZE GREATER 1)
-
-	set(MODE_CPPSRC
-		proc_adsbrx.cpp
-	)
-	DeclareTargets(PADR adsbrx)
-endif()
 
 ### AM Audio
 
@@ -365,10 +356,19 @@ DeclareTargets(PAMA am_audio)
 
 ### Capture
 
-set(MODE_CPPSRC
-	proc_capture.cpp
-)
-DeclareTargets(PCAP capture)
+#set(MODE_CPPSRC
+#	proc_capture.cpp
+#)
+#DeclareTargets(PCAP capture)
+
+
+
+### Replay
+
+#set(MODE_CPPSRC
+#	proc_replay.cpp
+#)
+#DeclareTargets(PREP replay)
 
 
 ### NFM Audio
@@ -378,13 +378,6 @@ set(MODE_CPPSRC
 )
 DeclareTargets(PNFM nfm_audio)
 
-
-### Replay
-
-set(MODE_CPPSRC
-	proc_replay.cpp
-)
-DeclareTargets(PREP replay)
 
 
 

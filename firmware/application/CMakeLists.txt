@@ -138,12 +138,14 @@ set(RTL433_PATH ${CMAKE_CURRENT_SOURCE_DIR}/../../rtl_433)
 
 set(RTL433_CORE_CSRC
 	${RTL433_PATH}/src/abuf.c
+	${RTL433_PATH}/src/aes.c
 	${RTL433_PATH}/src/bit_util.c
 	${RTL433_PATH}/src/bitbuffer.c
 	${RTL433_PATH}/src/compat_time.c
 	${RTL433_PATH}/src/decoder_util.c
 	${RTL433_PATH}/src/list.c
 	${RTL433_PATH}/src/logger.c
+	${RTL433_PATH}/src/lorawan.c
 	${RTL433_PATH}/src/pulse_slicer.c
 	${RTL433_PATH}/src/r_util.c
 	rtl433_data_shim.c
@@ -320,7 +322,6 @@ set(CPPSRC
 	apps/analog_audio_app.cpp
 	apps/capture_app.cpp
 	apps/ui_about_simple.cpp
-	apps/ui_adsb_rx.cpp
 	apps/ui_battinfo.cpp
 	apps/ui_bmp_file_viewer.cpp
 	apps/ui_debug.cpp
