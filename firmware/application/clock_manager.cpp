@@ -74,6 +74,11 @@ constexpr si5351::PLL si5351_pll_xtal_25m{
 };
 
 #ifdef PRALINE
+constexpr si5351::PLLInputSource::Type si5351c_pll_input_sources_both_clkin{
+    si5351::PLLInputSource::PLLA_Source_CLKIN | si5351::PLLInputSource::PLLB_Source_CLKIN | si5351::PLLInputSource::CLKIN_Div1};
+#endif
+
+#ifdef PRALINE
 // Define pll_a from 25MHz clock for stable PLL A, and AFE locked reference
 // PLL A: 800 MHz VCO (32x Multiplier for jitter-free 3.072 MHz sampling)
 constexpr si5351::PLL si5351_pll_a_afe_800m{
